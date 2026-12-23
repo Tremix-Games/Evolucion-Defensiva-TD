@@ -2204,7 +2204,8 @@ const SFX=(function(){
     if(!ac){
       const AC=(typeof window!=='undefined')&&(window.AudioContext||window.webkitAudioContext);
       if(!AC)return null;
-      try{ac=new AC();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination)}catch(e){ac=null;return null}
+      try{ac=new AC();master=ac.createGain();master.gain.value=.6;
+        const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.003;cp.release.value=.16;master.connect(cp);cp.connect(ac.destination)}catch(e){ac=null;return null}
     }
     if(ac.state==='suspended')ac.resume();
     return ac;
@@ -2232,26 +2233,22 @@ const SFX=(function(){
     f.Q.value=q||1;env(g,t0,Math.min(.01,dur/3),dur,vol);
     s.connect(f);f.connect(g);g.connect(master);s.start(t0,Math.random()*.5);s.stop(t0+dur+.05);
   }
-  const KIND={honda:'sling',cerbatana:'dart',antorcha:'flame',brea:'puff',rocas:'thump',arco:'bow',arcofuego:'bow',ballesta:'bolt',alquimista:'toss',trebuchet:'thump',mosquete:'gun',humo:'puff',incend:'toss',gas:'toss',canon:'cannon',remach:'rivet',condens:'puff',pulveriz:'spray',lanzallamas:'flame',mortero:'cannon',laser:'laser',cryo:'cryo',gauss:'gauss',plasma:'plasma',plasmaflame:'flame'};
-  const SH={
-    sling:()=>{tone(700,260,.09,'sine',.18);noise(.05,.05,2500,800,'bandpass')},
-    dart:()=>{noise(.06,.09,4500,2500,'highpass');tone(1300,900,.05,'triangle',.07)},
-    bow:()=>{tone(240,110,.12,'triangle',.16);noise(.07,.06,3000,1200,'highpass')},
-    bolt:()=>{tone(420,160,.06,'square',.05);noise(.04,.05,2500,1500,'bandpass')},
-    gun:()=>{noise(.16,.26,1800,300,'lowpass');tone(150,50,.12,'sine',.2)},
-    rivet:()=>{tone(900,500,.035,'square',.04)},
-    laser:()=>{tone(1900,300,.14,'sawtooth',.05)},
-    gauss:()=>{tone(1400,2600,.045,'sine',.06);tone(220,110,.05,'square',.025)},
-    cryo:()=>{tone(1800,1000,.14,'sine',.07);tone(2400,1500,.1,'sine',.035,.02)},
-    plasma:()=>{tone(180,520,.16,'sawtooth',.08);tone(90,50,.2,'sine',.16)},
-    puff:()=>{noise(.12,.11,900,400,'bandpass',0,1.4)},
-    flame:()=>{noise(.14,.12,1100,500,'bandpass',0,.8)},
-    spray:()=>{noise(.12,.08,3500,2200,'highpass')},
-    thump:()=>{tone(150,55,.16,'sine',.2);noise(.1,.09,600,200,'lowpass')},
-    toss:()=>{tone(320,520,.1,'sine',.07);noise(.06,.05,1800,900,'bandpass')},
-    cannon:()=>{noise(.22,.28,1400,200,'lowpass');tone(110,40,.22,'sine',.28)}
-  };
-  const GAP={rivet:110,gauss:110,flame:130,spray:130,bolt:80,puff:90,dart:60};
+  /* sonidos sintetizados una vez; cada reproducción cambia un poco el tono */
+  const cache={};let voices=0;
+  function buffer(name){
+    let b=cache[name];
+    if(!b){const d=synthSound(name,ac.sampleRate);b=cache[name]=ac.createBuffer(1,d.length,ac.sampleRate);b.getChannelData(0).set(d)}
+    return b;
+  }
+  function play(name,vol,rate){
+    if(voices>=14&&name!=='killBoss')return;
+    const b=buffer(name);
+    const s=ac.createBufferSource(),g=ac.createGain();
+    s.buffer=b;s.playbackRate.value=(rate||1)*(.94+Math.random()*.12);g.gain.value=vol||1;
+    s.connect(g);g.connect(master);voices++;s.onended=()=>{voices--};s.start();
+  }
+  /* separación mínima entre dos disparos iguales (ms) */
+  const GAP={remach:105,gauss:95,lanzallamas:170,plasmaflame:170,antorcha:200,pulveriz:150,ballesta:100};
   return{
     ac(){return ctx()},
     isOn(){return on},
@@ -2265,16 +2262,18 @@ const SFX=(function(){
     click(){if(gate('ck',35))tone(520,740,.05,'triangle',.07)},
     select(){if(gate('sel',50))tone(900,1100,.04,'sine',.06)},
     err(){if(gate('err',200))tone(160,110,.16,'square',.07)},
-    shoot(id){const k=KIND[id]||'sling';if(gate('sh'+k,GAP[k]||45))SH[k]()},
+    /* prepara los sonidos del nivel para que no haya tirones */
+    prepare(list){if(on&&ctx())list.forEach((n,i)=>setTimeout(()=>buffer(n),60*i))},
+    shoot(id){if(gate('sh'+id,GAP[id]||55))play(id)},
     boom(size,kind){
-      if(!gate('b'+kind,kind==='boom'?60:150))return;
-      if(kind==='fire')noise(.22,.11,900,300,'bandpass',0,.7);
-      else if(kind==='gas'){noise(.3,.09,700,300,'bandpass',0,1.2);tone(200,120,.2,'sine',.05)}
-      else{const v=Math.min(.32,.15+size/420);noise(.28,v,1500,120,'lowpass');tone(120,40,.25,'sine',v)}
+      if(!gate('b'+kind,kind==='boom'?70:220))return;
+      if(kind==='fire')play('fire',.8);
+      else if(kind==='gas')play('gascloud',.8);
+      else play(size<50?'boomS':'boom',Math.min(1,.55+size/200));
     },
     kill(boss){
-      if(boss){if(gate('kb',250)){noise(.6,.28,1200,100,'lowpass');tone(120,30,.6,'sawtooth',.16);tone(660,1320,.2,'sine',.09,.25)}return}
-      if(gate('k',55)){tone(1000,1700,.07,'sine',.08);noise(.05,.06,3000,1500,'bandpass')}
+      if(boss){if(gate('kb',250))play('killBoss');return}
+      if(gate('k',60))play('kill',.75,.85+Math.random()*.3);
     },
     leak(){if(gate('lk',200)){tone(220,90,.28,'sawtooth',.14);tone(165,70,.3,'square',.07,.05)}},
     wave(boss){
@@ -3186,6 +3185,100 @@ let LSCROLL=null;
   addEventListener('resize',()=>{const s=document.getElementById('sLevels');if(s.classList.contains('on'))renderLevels()});
 })();
 
+/* ---------- Fábrica de sonidos: cada disparo se sintetiza una vez y se guarda ---------- */
+function synthSound(name,sr){
+  const R=SND[name]||SND.honda,len=Math.ceil(R[0]*sr),out=new Float32Array(len);
+  let seed=1;for(let i=0;i<name.length;i++)seed=(seed*31+name.charCodeAt(i))%2147483647;
+  const rnd=()=>{seed=seed*48271%2147483647;return seed/2147483647*2-1};
+  const sweep=(a,b,p)=>a*Math.pow(b/a,p);
+  /* envolvente: ataque corto y caída exponencial */
+  const env=(t,dur,atk,cur)=>t<atk?t/atk:Math.pow(Math.max(0,1-(t-atk)/(dur-atk)),cur||3);
+  const G={
+    /* tono con barrido; o: s forma, at ataque, c curva, v vibrato [hz,prof], fm [relación,índice] */
+    t(f0,f1,at,dur,vol,o){
+      o=o||{};const i0=Math.floor(at*sr),n=Math.floor(dur*sr);let ph=0,mp=0;
+      for(let i=0;i<n&&i0+i<len;i++){
+        const t=i/sr,p=i/n;let f=sweep(f0,f1,p);
+        if(o.v)f*=1+Math.sin(t*6.283*o.v[0])*o.v[1];
+        if(o.fm){mp+=f*o.fm[0]/sr;f+=Math.sin(mp*6.283)*f*o.fm[1]*(1-p)}
+        ph+=f/sr;const x=((ph%1)+1)%1;
+        const w=o.s==='sq'?(x<.5?1:-1):o.s==='saw'?2*x-1:o.s==='tri'?1-4*Math.abs(x-.5):Math.sin(x*6.283);
+        out[i0+i]+=w*vol*env(t,dur,o.at||.002,o.c);
+      }
+    },
+    /* ruido filtrado; type: lp, hp, bp; am: crepitar [hz,prof] */
+    n(type,f0,f1,at,dur,vol,o){
+      o=o||{};const i0=Math.floor(at*sr),n=Math.floor(dur*sr),q=o.q||.9;let lo=0,bd=0,gate=1;
+      for(let i=0;i<n&&i0+i<len;i++){
+        const t=i/sr,f=Math.min(sweep(f0,f1,i/n),sr/5),k=2*Math.sin(Math.PI*f/sr);
+        lo+=k*bd;const hi=rnd()-lo-bd/q;bd+=k*hi;
+        const w=type==='lp'?lo:type==='hp'?hi:bd;
+        if(o.am&&i%Math.floor(sr/o.am[0])===0)gate=1-o.am[1]*Math.abs(rnd());
+        out[i0+i]+=w*vol*gate*env(t,dur,o.at||.002,o.c);
+      }
+    },
+    /* cuerda pulsada (arcos y ballestas) */
+    p(f,at,dur,vol,damp){
+      const N=Math.max(2,Math.round(sr/f)),buf=new Float32Array(N);for(let i=0;i<N;i++)buf[i]=rnd();
+      const i0=Math.floor(at*sr),n=Math.floor(dur*sr);let j=0;
+      for(let i=0;i<n&&i0+i<len;i++){
+        const a=buf[j],b=buf[(j+1)%N];buf[j]=(a+b)*.5*(damp||.996);j=(j+1)%N;
+        out[i0+i]+=a*vol*(1-i/n);
+      }
+    },
+    /* golpe metálico: parciales no armónicos */
+    m(f,at,dur,vol){[1,2.76,5.4,8.93].forEach((r,k)=>G.t(f*r,f*r*.995,at,dur/(1+k*.6),vol/(1+k*.9),{c:4}))}
+  };
+  R[2](G,rnd);
+  /* saturación suave, eco corto y volumen final */
+  const d=R[3]||1;let peak=0;
+  if(R[4]){const dl=Math.floor(sr*.061);for(let i=dl;i<len;i++)out[i]+=out[i-dl]*R[4]}
+  for(let i=0;i<len;i++){out[i]=Math.tanh(out[i]*d);peak=Math.max(peak,Math.abs(out[i]))}
+  const fade=Math.floor(sr*.008),k=R[1]/(peak||1);
+  for(let i=0;i<len;i++)out[i]*=k*Math.min(1,(len-i)/fade);
+  return out;
+}
+/* nombre: [duración, volumen, receta, saturación, eco] */
+const SND={
+  /* Edad de Piedra */
+  honda:[.24,.5,G=>{G.n('bp',500,2400,0,.13,.9,{at:.06,q:2.5,c:2});G.n('hp',3000,2000,.11,.025,.8);G.t(420,150,.11,.1,.8)}],
+  cerbatana:[.2,.5,G=>{G.n('bp',900,3600,0,.09,1.1,{at:.008,q:2});G.t(180,90,0,.06,.6);G.t(1900,900,.03,.12,.25,{s:'tri'})}],
+  antorcha:[.34,.42,G=>{G.n('lp',500,1500,0,.34,.9,{at:.09,c:1.6});G.n('bp',2600,1400,.02,.3,.5,{am:[70,1],q:1.5})}],
+  brea:[.34,.55,G=>{G.t(260,70,0,.16,.9);G.n('lp',900,200,0,.18,.8,{q:2.5});G.t(130,330,.11,.07,.45);G.t(150,420,.21,.06,.35)}],
+  rocas:[.55,.75,G=>{G.p(70,0,.28,.8,.99);G.n('bp',700,250,0,.16,.9,{q:3});G.t(130,42,.04,.32,1);G.n('lp',1400,150,.04,.4,.7);G.n('hp',2200,1500,.02,.05,.4)},1.5,.18],
+  /* Edad Media */
+  arco:[.34,.55,G=>{G.n('hp',5000,2500,0,.03,.7);G.p(150,0,.25,1,.993);G.t(170,95,0,.12,.5);G.n('bp',1500,4200,.02,.2,.45,{at:.07,q:3})}],
+  arcofuego:[.42,.55,G=>{G.p(140,0,.22,.9,.993);G.n('bp',900,3000,.01,.25,.6,{at:.08,q:2});G.n('lp',700,2200,.04,.36,.6,{at:.1,am:[60,.8]})}],
+  ballesta:[.16,.45,G=>{G.n('hp',4500,3000,0,.015,.9);G.m(620,0,.05,.3);G.p(240,.008,.12,1,.985);G.t(220,100,0,.06,.5)}],
+  alquimista:[.36,.45,G=>{G.n('bp',600,1800,0,.14,.7,{at:.06,q:2});G.m(1850,.07,.2,.35);G.t(500,900,.12,.07,.3);G.t(650,1150,.2,.07,.25)}],
+  trebuchet:[.75,.78,G=>{G.p(55,0,.4,.9,.992);G.n('bp',380,160,0,.25,1,{q:5,am:[35,.8]});G.n('bp',500,1800,.12,.3,.6,{at:.12,q:2});G.t(95,38,.14,.4,1)},1.4,.22],
+  /* Pólvora */
+  mosquete:[.5,.72,G=>{G.n('hp',2500,1200,0,.03,1.4);G.n('lp',5000,350,0,.2,1.3);G.t(220,55,0,.14,1);G.n('lp',900,200,.06,.4,.35)},2.4,.3],
+  humo:[.45,.45,G=>{G.t(190,80,0,.1,.8);G.n('lp',1300,350,.02,.42,.9,{at:.05,c:2})}],
+  incend:[.55,.6,G=>{G.t(170,60,0,.14,1);G.n('lp',2000,300,0,.14,.9);G.n('bp',800,2600,.08,.42,.55,{at:.12,am:[55,.9]})},1.5],
+  gas:[.52,.6,G=>{G.t(210,58,0,.2,1,{fm:[.5,.4]});G.n('hp',3500,1800,.05,.45,.5,{at:.07,c:1.8});G.t(340,160,.1,.3,.2,{v:[18,.2]})},1.3],
+  canon:[.85,.9,G=>{G.n('hp',2000,900,0,.025,1.2);G.t(160,32,0,.5,1.3,{c:2.4});G.n('lp',3000,90,0,.55,1.4);G.n('lp',350,80,.15,.65,.6)},2.6,.3],
+  /* Vapor */
+  remach:[.12,.36,G=>{G.m(340,0,.08,.7);G.n('hp',5000,3500,0,.012,.8);G.t(190,80,0,.05,.9);G.n('hp',3800,3000,.02,.08,.2)},1.6],
+  condens:[.34,.46,G=>{G.n('hp',2500,6000,0,.3,.7,{at:.04,c:2});G.t(700,240,0,.22,.4,{v:[25,.12]});G.t(110,70,0,.08,.6)}],
+  pulveriz:[.22,.36,G=>{G.n('bp',2600,1700,0,.2,.9,{at:.02,q:1.4,am:[90,.6]});G.t(330,520,.03,.07,.3);G.t(280,190,.1,.07,.3)}],
+  lanzallamas:[.3,.42,G=>{G.n('lp',600,1800,0,.3,1,{at:.05,c:1.4});G.n('bp',3000,2000,0,.25,.35,{am:[120,.9]});G.t(75,62,0,.28,.4,{s:'saw',at:.03,c:1.5})},1.4],
+  mortero:[.8,.88,G=>{G.t(130,36,0,.3,1.3);G.n('lp',2400,120,0,.32,1.2);G.m(230,.01,.25,.25);G.n('hp',2200,1200,.12,.55,.35,{at:.1,c:2});G.t(900,380,.18,.45,.12,{at:.1})},2,.22],
+  /* Futuro */
+  laser:[.26,.46,G=>{G.t(2600,240,0,.2,.6,{s:'saw',c:2});G.t(2620,250,0,.2,.35,{s:'sq',c:2});G.t(5200,900,0,.06,.4);G.t(160,70,0,.1,.5)},1.3,.32],
+  cryo:[.42,.44,(G,r)=>{G.t(2100,1300,0,.3,.4,{fm:[1.41,.35]});G.n('hp',6000,4000,0,.25,.3);for(let i=0;i<6;i++)G.t(2800+Math.abs(r())*3200,2400,.03+i*.045,.07,.22)},1,.35],
+  gauss:[.13,.38,G=>{G.n('hp',3000,2000,0,.018,1);G.t(1600,260,0,.06,.7,{s:'sq'});G.t(240,70,0,.07,.9);G.t(3400,4200,.01,.09,.12)},2],
+  plasma:[.75,.8,G=>{G.t(160,950,0,.16,.5,{s:'saw',at:.12,c:1});G.t(620,55,.15,.45,1,{fm:[.51,1.6],c:2});G.t(95,34,.15,.5,1);G.n('lp',3500,200,.15,.35,.7)},1.8,.34],
+  plasmaflame:[.3,.44,G=>{G.n('bp',900,2400,0,.28,1,{at:.04,q:2.2,am:[140,.7],c:1.4});G.t(120,150,0,.28,.45,{s:'saw',at:.03,fm:[2.02,.8],c:1.4});G.t(1500,1900,0,.25,.1,{v:[40,.1],at:.04})},1.5],
+  /* impactos y muertes */
+  boom:[.7,.7,G=>{G.t(110,34,0,.4,1.2);G.n('lp',2600,100,0,.5,1.3);G.n('bp',900,300,.06,.5,.5,{am:[30,1]})},2,.25],
+  boomS:[.35,.55,G=>{G.t(160,55,0,.18,1);G.n('lp',2200,200,0,.24,1.1);G.n('bp',1800,800,.02,.2,.3,{am:[45,1]})},1.6],
+  fire:[.5,.45,G=>{G.n('lp',300,2400,0,.45,.9,{at:.06,c:1.8});G.n('bp',3200,1800,.04,.42,.6,{am:[65,1],q:2});G.t(120,60,0,.14,.6)}],
+  gascloud:[.55,.45,G=>{G.n('bp',1500,500,0,.5,.8,{at:.05,q:1.6,c:1.8});G.t(200,420,.05,.08,.4);G.t(170,370,.17,.08,.35);G.t(240,480,.29,.07,.3)}],
+  kill:[.18,.42,G=>{G.t(520,120,0,.09,.8,{s:'tri'});G.n('lp',1800,400,0,.08,.7);G.t(900,1700,.05,.11,.4)}],
+  killBoss:[1.5,.95,G=>{G.t(90,28,0,1.1,1.3,{c:2});G.n('lp',3000,80,0,1.2,1.4);G.t(320,60,0,.8,.5,{s:'saw',v:[11,.12]});G.n('lp',1500,120,.35,.8,.9);[523,659,784].forEach((f,i)=>G.t(f,f,.7+i*.09,.6,.18,{s:'tri'}))},2.2,.3]
+};
+
 /* ---------- Instalar y jugar sin internet ---------- */
 (function(){
   const btn=$('installBtn'),help=$('installHelp'),st=$('offState');
@@ -3538,6 +3631,7 @@ function startLevel(w,l){
   $('maxwave').textContent=MAXWAVE;
   canvas.style.background=WORLDS[w].theme.bg;
   renderTowerButtons();updateUI();
+  if(SFX.prepare)SFX.prepare(ORDER.concat(['boom','boomS','fire','gascloud','kill']));
   show('sGame');fitCanvas();
 }
 
