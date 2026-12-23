@@ -433,8 +433,8 @@ body{background-color:var(--bg1)}
 .nwrap.boss .isld{left:-104px;top:-45px;width:208px;height:169px}
 .ipr{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
 .ipr svg{display:block;width:100%;height:auto}
-.nwrap{animation:bob 6s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-1.4s)}
-@keyframes bob{from{translate:0 -3px}to{translate:0 3px}}
+.nwrap{animation:isleBob 6s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-1.4s)}
+@keyframes isleBob{from{translate:0 -3px}to{translate:0 3px}}
 .nwrap.lk .isld>svg,.nwrap.lk .ipr{filter:grayscale(.65) brightness(.78)}
 .nwrap.sel .isld{filter:drop-shadow(0 16px 9px rgba(0,0,0,.4)) drop-shadow(0 0 9px var(--glow2))}
 .pad{display:none}
@@ -442,9 +442,9 @@ body{background-color:var(--bg1)}
 .nwrap.boss .nst{top:36px}
 .nlbl{top:100px}
 .nwrap.boss .nlbl{top:128px}
-.farisl{position:absolute;width:calc(var(--fs,.5)*160px);transform:translate(-50%,-30%);opacity:.42;filter:blur(.7px) saturate(.75);pointer-events:none;animation:bob 8s ease-in-out infinite alternate;z-index:0}
+.farisl{position:absolute;width:calc(var(--fs,.5)*160px);transform:translate(-50%,-30%);opacity:.42;filter:blur(.7px) saturate(.75);pointer-events:none;animation:isleBob 8s ease-in-out infinite alternate;z-index:0}
 .farisl svg{display:block;width:100%;height:auto}
-.stp{position:absolute;width:calc(var(--w,1)*clamp(15px,2.1vw,25px));aspect-ratio:2.5;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 30%,var(--pad1),var(--pad2));box-shadow:0 3px 0 rgba(0,0,0,.42),0 7px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);animation:bob 5s ease-in-out infinite alternate;z-index:1}
+.stp{position:absolute;width:calc(var(--w,1)*clamp(15px,2.1vw,25px));aspect-ratio:2.5;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 30%,var(--pad1),var(--pad2));box-shadow:0 3px 0 rgba(0,0,0,.42),0 7px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);animation:isleBob 5s ease-in-out infinite alternate;z-index:1}
 .stp.ext{opacity:.55}
 .stp.on{background:radial-gradient(ellipse at 50% 30%,#fff3c4,var(--accent));box-shadow:0 3px 0 rgba(0,0,0,.42),0 0 12px var(--accent),inset 0 1px 0 rgba(255,255,255,.7)}
 @media(prefers-reduced-motion:reduce){.nwrap,.stp,.farisl{animation:none}}
@@ -465,6 +465,28 @@ body{background-color:var(--bg1)}
 .inst-help p{margin:0}
 .off-state{font-size:.82rem;font-weight:700;color:#8fe6a8;margin-top:6px;min-height:1em}
 .m-btns{flex-wrap:wrap;justify-content:center}
+
+/* --- islas del menú: enteras, en dos filas (vertical) o rodeando el título (ancho) --- */
+.m-sky{top:0;height:auto}
+.m-sky::after{display:none}
+.m-isl,.menu .m-isl{width:clamp(88px,27vw,150px);--s:1}
+.m-hero{padding-bottom:clamp(205px,56vw,310px)}
+.m-isl.i0{left:2%;bottom:8px}
+.m-isl.i1{left:19%;bottom:clamp(72px,19vw,110px)}
+.m-isl.i2{left:50%;margin-left:clamp(-75px,-13.5vw,-44px);bottom:8px}
+.m-isl.i3{right:19%;bottom:clamp(72px,19vw,110px)}
+.m-isl.i4{right:2%;bottom:8px}
+.m-btns{flex-direction:row!important;flex-wrap:wrap;align-items:center}
+.m-btns #play{flex:0 0 240px;margin:0 calc(50% - 120px)}
+@media(min-width:760px){
+ .m-hero{padding-bottom:190px}
+ .m-isl,.menu .m-isl{width:clamp(118px,15vw,190px)}
+ .m-isl.i0{left:3%;top:13%;bottom:auto}
+ .m-isl.i1{left:11%;top:auto;bottom:5%}
+ .m-isl.i2,.menu .m-isl.i2{width:148px;margin-left:-74px;bottom:10px}
+ .m-isl.i3{right:11%;bottom:5%}
+ .m-isl.i4{right:3%;top:13%;bottom:auto}
+}
 </style>
 </head>
 <body>
@@ -644,35 +666,35 @@ const WORLDS=[
   {name:'Valle Primitivo',era:'Edad de Piedra',diff:1,hp:2.6,rw:1,spd:1,
    desc:'Valles volcánicos donde las criaturas despiertan. Defendete con lo que encuentres: piedras, brea y fuego.',
    theme:{g1:'#2f4d2c',g2:'#315230',p1:'#8a6a43',p2:'#a68257',bg:'#2e4a2b',sky:['#173a2a','#3b6b44'],top:'#5fa050',rock:'#6b4a2f'},
-   path:[[-1,1],[13,1],[13,4],[2,4],[2,7],[16,7]],
+   path:[[-1,1],[13,1],[13,4],[2,4],[2,7],[13.5,7]],
    nodes:[[10,72],[30,36],[50,68],[70,32],[88,62]],
    mon:{n:['Trogs','#78a040'],f:['Raptorcitos','#d9a441'],a:['Gliptodontes','#8a7550'],c:['Lobos terribles','#8a8e92'],d:['Dientes de sable','#d9822b'],b:['Mamut Colosal','#8b5a3c']},
    levels:[{name:'Claro del Amanecer'},{name:'Cueva de Humo',reward:'brea'},{name:'Pantano Volcánico',reward:'cerbatana'},{name:'Colinas de Huesos',reward:'antorcha'},{name:'Guarida del Mamut',reward:'rocas'}]},
   {name:'Feudo Maldito',era:'Edad Media',diff:2,hp:6,rw:2,spd:1.04,
    desc:'Un reino sumido en niebla donde los muertos caminan. Arcos, ballestas y máquinas de asedio.',
    theme:{g1:'#34323f',g2:'#38364a',p1:'#5a5868',p2:'#77758a',bg:'#33313f',sky:['#1b1330','#4a2f6a'],top:'#5b6a7a',rock:'#4a4358'},
-   path:[[-1,8],[3,8],[3,2],[8,2],[8,7],[12,7],[12,3],[16,3]],
+   path:[[-1,8],[3,8],[3,2],[8,2],[8,7],[12,7],[12,3],[13.5,3]],
    nodes:[[12,36],[30,70],[50,38],[70,70],[88,38]],
    mon:{n:['Espectros','#cfd8e8'],f:['Murciélagos','#7a5aa0'],a:['Jabalíes de guerra','#6a4a38'],c:['Ratas de la peste','#6b5a52'],d:['Osos pardos','#7a5230'],b:['Dragón de Huesos','#e8e0c8']},
    levels:[{name:'Camino Real',reward:'arco'},{name:'Aldea Quemada',reward:'arcofuego'},{name:'Bosque Encantado',reward:'ballesta'},{name:'Muralla Rota',reward:'alquimista'},{name:'Castillo del Dragón',reward:'trebuchet'}]},
   {name:'Campos de Pólvora',era:'Era de la Pólvora',diff:3,hp:12,rw:3.5,spd:1.08,
    desc:'Campos humeantes cubiertos de ceniza. La pólvora cambia la guerra para siempre.',
    theme:{g1:'#4a4a34',g2:'#4e4e38',p1:'#6d5b3e',p2:'#8a7550',bg:'#4a4a34',sky:['#2a2018','#8a5a3a'],top:'#7a7a4a',rock:'#5a4a38'},
-   path:[[8,-1],[8,2],[2,2],[2,6],[13,6],[13,1],[16,1]],
+   path:[[8,-1],[8,2],[2,2],[2,6],[12,6],[12,1],[13.5,1]],
    nodes:[[10,64],[30,34],[50,66],[70,36],[88,66]],
    mon:{n:['Gólems de ceniza','#8a8a8a'],f:['Brasas','#ff8a3d'],a:['Toros bravos','#5a3a26'],c:['Sabuesos','#a8743a'],d:['Corceles de guerra','#4a4e5a'],b:['Coloso de Cañón','#5a5560']},
    levels:[{name:'Trinchera Norte',reward:'mosquete'},{name:'Puerto Neblinoso',reward:'gas'},{name:'Fuerte Abandonado',reward:'humo'},{name:'Llanura de Cenizas',reward:'incend'},{name:'Fortaleza del Coloso',reward:'canon'}]},
   {name:'Fábrica de Vapor',era:'Era del Vapor',diff:4,hp:18,rw:6,spd:1.12,
    desc:'Fábricas rugientes llenas de autómatas fuera de control. Vapor, pistones y engranajes.',
    theme:{g1:'#3a3028',g2:'#3f342b',p1:'#5e4e3e',p2:'#7a6650',bg:'#3a3028',sky:['#241610','#7a4a22'],top:'#6a5a48',rock:'#4a3a2c'},
-   path:[[-1,9],[5,9],[5,5],[1,5],[1,1],[10,1],[10,6],[14,6],[14,9],[16,9]],
+   path:[[-1,9],[5,9],[5,5],[1,5],[1,1],[10,1],[10,6],[12,6],[12,9],[13.5,9]],
    nodes:[[12,70],[30,36],[50,68],[70,34],[88,64]],
    mon:{n:['Autómatas','#b0845a'],f:['Chispas','#e0c040'],a:['Cocodrilos del Támesis','#4f7a3a'],c:['Ratas de fábrica','#4a4a50'],d:['Hipopótamos','#8a7a98'],b:['El Gran Motor','#7a8a9a']},
    levels:[{name:'Línea de Montaje',reward:'remach'},{name:'Calderas Hirvientes',reward:'lanzallamas'},{name:'Mina Profunda',reward:'condens'},{name:'Torre del Reloj',reward:'pulveriz'},{name:'El Gran Motor',reward:'mortero'}]},
   {name:'Estación Nova',era:'Era Futurista',diff:5,hp:40,rw:10,spd:1.16,
    desc:'Una estación orbital invadida por vida alienígena. Láseres, plasma y tecnología del mañana.',
    theme:{g1:'#161b33',g2:'#1a2040',p1:'#26356a',p2:'#3a4f94',bg:'#161b33',sky:['#050816','#1f2f6a'],top:'#2c3f78',rock:'#1a2448'},
-   path:[[-1,5],[3,5],[3,1],[7,1],[7,8],[12,8],[12,2],[16,2]],
+   path:[[-1,5],[3,5],[3,1],[7,1],[7,8],[12,8],[12,2],[13.5,2]],
    nodes:[[10,50],[28,26],[48,70],[68,32],[88,60]],
    mon:{n:['Larvas cuánticas','#7be0b5'],f:['Zánganos','#c77dff'],a:['Escarabajos de nanoacero','#4a6a9a'],c:['Lobos cibernéticos','#3a4a6a'],d:['Pulpos alienígenas','#b46bff'],b:['Mente Colmena','#ff5d9e']},
    levels:[{name:'Hangar Alfa',reward:'laser'},{name:'Jardín Hidropónico',reward:'cryo'},{name:'Núcleo del Reactor',reward:'plasmaflame'},{name:'Anillo Orbital',reward:'gauss'},{name:'Mente Colmena',reward:'plasma'}]}
@@ -1575,7 +1597,7 @@ function buildScenery(w){
   blocked=new Set();obst=[];
   const cands=[];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-    if(pathCells.has(c+','+r))continue;
+    if(pathCells.has(c+','+r)||houseCell(c,r))continue;
     if(distToPath(c*CELL+25,r*CELL+25)>=75)cands.push([c,r]);
   }
   while(obst.length<9&&cands.length){
@@ -1586,6 +1608,7 @@ function buildScenery(w){
     blocked.add(c+','+r);
   }
   renderBackground(w);
+  for(let r=0;r<ROWS;r++)for(let c=14;c<COLS;c++)if(houseCell(c,r))blocked.add(c+','+r);
 }
 
 function groundDetail(g,w,x,y,rnd){
@@ -1771,6 +1794,7 @@ function draw(){
     ctx.fillStyle='#000a';ctx.fillRect(e.x-w/2,e.y-e.r-11,w,4);
     ctx.fillStyle=p>.5?'#5bd68a':p>.25?'#ffd166':'#ff5d5d';ctx.fillRect(e.x-w/2,e.y-e.r-11,w*p,4);
   }
+  drawHouse();
   for(const s of S.shots)drawShot(s);
   for(const f of S.fx)drawFx(f);
   drawOverlayFx();
@@ -1972,9 +1996,8 @@ function renderMenu(){
   $('mProg').innerHTML=n?IC('star')+' '+totalStars()+' de 75 estrellas':'';
 }
 function renderMenuSky(){
-  const lefts=[0,19,38,57,76],bots=['-16%','-6%','-21%','-9%','-15%'],sc=[1,.86,1.08,.9,1.02];
   let h='';
-  for(let i=0;i<5;i++)h+='<div class="m-isl" style="left:'+lefts[i]+'%;bottom:'+bots[i]+';--s:'+sc[i]+';animation-delay:-'+(i*1.4)+'s">'+islandSVG(i)+'</div>';
+  for(let i=0;i<5;i++)h+='<div class="m-isl i'+i+'" style="animation-delay:-'+(i*1.4)+'s">'+islandSVG(i)+'</div>';
   $('mSky').innerHTML=h;
 }
 
@@ -2688,13 +2711,9 @@ function renderBackground(w){
   const v=g.createRadialGradient(400,250,230,400,250,520);
   v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.3)');
   g.fillStyle=v;g.fillRect(0,0,800,500);
-  /* la base que hay que defender */
-  const end=ROUTE[ROUTE.length-1],ex=Math.min(772,Math.max(28,end.x)),ey=Math.min(470,Math.max(30,end.y));
-  softBlob(g,ex,ey,42,'#7dffb0',.35);
-  stone(g,ex,ey+8,24,13,0,lite(T.p1,.12));
-  g.fillStyle='#2fa35b';g.beginPath();g.moveTo(ex-14,ey-18);g.lineTo(ex+14,ey-18);g.lineTo(ex+14,ey-2);g.quadraticCurveTo(ex+13,ey+9,ex,ey+14);g.quadraticCurveTo(ex-13,ey+9,ex-14,ey-2);g.closePath();g.fill();
-  g.strokeStyle='#e8fff0';g.lineWidth=2.5;g.stroke();
-  g.fillStyle='#e8fff0';g.fillRect(ex-2,ey-13,4,19);g.fillRect(ex-8,ey-7,16,4);
+  /* patio de la casa que hay que defender */
+  const hp=housePos();
+  softBlob(g,hp.x,hp.y+16,52,lite(T.p2,.1),.85);
 }
 /* casillas libres, solo mientras se está por construir */
 function drawBuildHint(){
@@ -2708,25 +2727,110 @@ function routeColor(t){
   const p=t<.5?A:B,q=t<.5?B:C,k=t<.5?t*2:(t-.5)*2;
   return'rgb('+m(p[0],q[0],k)+','+m(p[1],q[1],k)+','+m(p[2],q[2],k)+')';
 }
-/* flechas que avanzan por el camino: completas entre oleadas, solo en la entrada durante la oleada */
+/* flechas que avanzan por el camino. Cada color se dibuja una sola vez y después se copia (no traba) */
+const ARROWS=[];
+function arrowSprite(i){
+  if(ARROWS[i])return ARROWS[i];
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const g=c.getContext('2d');g.scale(2,2);g.translate(16,16);g.lineJoin='round';
+  g.beginPath();g.moveTo(-9,-12);g.lineTo(0,-12);g.lineTo(11,0);g.lineTo(0,12);g.lineTo(-9,12);g.lineTo(1,0);g.closePath();
+  g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;g.stroke();
+  g.fillStyle=routeColor(i/11);g.fill();
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(-6,-9.5);g.lineTo(-1,-9.5);g.lineTo(7,-1);g.stroke();
+  return ARROWS[i]=c;
+}
 function drawRoute(){
-  if(S.over||!ROUTE_LEN)return;
-  const g=ctx,gap=33,now=(typeof performance!=='undefined'?performance.now():0)/1000,off=(now*55)%gap;
-  const limit=S.running?130:ROUTE_LEN-48;
-  g.save();g.lineJoin='round';
-  for(let d=off;d<limit;d+=gap){
+  if(S.over||S.running||S.wave>0||S.towers.length||!ROUTE_LEN)return;
+  const g=ctx,gap=38,now=(typeof performance!=='undefined'?performance.now():0)/1000,off=(now*55)%gap;
+  const end=ROUTE_LEN-20;
+  g.save();
+  for(let d=off;d<end;d+=gap){
     const p=routeAt(d);
     if(p.x<8||p.x>792||p.y<8||p.y>492)continue;
-    const fade=S.running?Math.max(0,1-d/130)*.85:Math.min(1,(ROUTE_LEN-48-d)/40,.96);
-    g.globalAlpha=Math.max(0,fade);
-    g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.uy,p.ux));
-    g.beginPath();g.moveTo(-9,-13);g.lineTo(0,-13);g.lineTo(11,0);g.lineTo(0,13);g.lineTo(-9,13);g.lineTo(1,0);g.closePath();
-    g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4.5;g.stroke();
-    g.fillStyle=routeColor(d/ROUTE_LEN);g.fill();
-    g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(-6,-10.5);g.lineTo(-1,-10.5);g.lineTo(7,-1);g.stroke();
-    g.restore();
+    g.globalAlpha=Math.max(0,Math.min(1,(end-d)/30));
+    g.setTransform(p.ux,p.uy,-p.uy,p.ux,p.x,p.y);
+    g.drawImage(arrowSprite(Math.min(11,Math.floor(d/ROUTE_LEN*12))),-16,-16,32,32);
   }
   g.restore();
+}
+
+/* ---------- La casa que se protege: el final del camino, en perspectiva y con la puerta hacia los enemigos ---------- */
+function houseCell(c,r){const e=WP[WP.length-1];return c>=14&&Math.abs(r-Math.floor(e.y/CELL))<=1}
+function housePos(){
+  const e=ROUTE[ROUTE.length-1]||{x:700,y:250};
+  return{x:e.x,y:Math.min(e.y,462)};
+}
+const HOUSES=[];
+function houseSprite(w){
+  if(HOUSES[w])return HOUSES[w];
+  const c=document.createElement('canvas');c.width=232;c.height=228;
+  const g=c.getContext('2d');g.scale(2,2);g.translate(14,70);g.lineJoin='round';g.lineCap='round';
+  const OL='rgba(20,12,6,.8)';
+  const poly=(pts,col,lw)=>{g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();g.fillStyle=col;g.fill();if(lw!==0){g.strokeStyle=OL;g.lineWidth=lw||2;g.stroke()}};
+  const line=(x1,y1,x2,y2,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  const circ=(x,y,r,col,lw)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col;g.fill();if(lw!==0){g.strokeStyle=OL;g.lineWidth=lw||1.5;g.stroke()}};
+  const P=[
+    {side:'#8a5f30',front:'#b07f42',roof:'#d2a657',roof2:'#a87c38',gable:'#9a6c34',door:'#24130a',frame:'#6b4520',glass:'#ffb347'},
+    {side:'#8d8a9e',front:'#b9b6c8',roof:'#a3453c',roof2:'#7a302b',gable:'#c9b891',door:'#5a3820',frame:'#4a4658',glass:'#ffd166'},
+    {side:'#b59a68',front:'#e0c794',roof:'#7a5440',roof2:'#553a2c',gable:'#cbb07c',door:'#4e3320',frame:'#f1e4c4',glass:'#ffe2a0'},
+    {side:'#7c3526',front:'#ab5540',roof:'#474452',roof2:'#302e38',gable:'#8f4232',door:'#2f2016',frame:'#c9a35a',glass:'#ffd98a'},
+    {side:'#8d9dbd',front:'#dbe6f6',roof:'#4fc6ee',roof2:'#2a7fb4',gable:'#b9c8e0',door:'#14203c',frame:'#8ff0ff',glass:'#8ff0ff'}
+  ][w];
+  /* sombra */
+  poly([[-4,14],[22,38],[100,38],[104,8],[60,0]],'rgba(0,0,0,.32)',0);
+  /* cosas detrás del techo */
+  if(w===0){line(12,-44,4,-60,'#6b4a2a',3.5);line(16,-44,18,-64,'#7a5632',3.5);line(78,-42,88,-60,'#6b4a2a',3.5)}
+  if(w===1){poly([[66,-58],[78,-58],[78,-30],[66,-30]],'#8d8a9e')}
+  if(w===2){line(78,-46,78,-68,'#4a3522',2.5);poly([[79,-68],[98,-63],[79,-57]],'#d64541',1.5)}
+  if(w===3){for(const [x,y,r,al] of[[75,-66,5,.7],[83,-68,4,.45],[68,-64,3,.85]])circ(x,y,r,'rgba(220,220,226,'+al+')',0);poly([[64,-60],[76,-60],[76,-30],[64,-30]],'#7a3b2a');poly([[62,-62],[78,-62],[78,-57],[62,-57]],'#3a2a22',1.5)}
+  if(w===4){line(76,-44,90,-64,'#9fb4d8',2.5);circ(90,-64,4,'#ff5d9e')}
+  /* paredes: lateral (con la puerta) y frente */
+  poly([[0,10],[22,32],[22,-10],[0,-30]],P.side);
+  poly([[22,32],[96,32],[96,-10],[22,-10]],P.front);
+  /* textura */
+  if(w===0){for(let x=30;x<96;x+=9)line(x,-8,x,30,'rgba(70,40,10,.45)',2)}
+  else if(w===1||w===3){const col=w===1?'rgba(60,55,80,.4)':'rgba(255,220,195,.32)';let k=0;for(let y=-2;y<32;y+=8,k++){line(23,y,95,y,col,1);for(let x=30+(k%2)*6;x<95;x+=13)line(x,y,x,Math.min(31,y+8),col,1)}}
+  else if(w===2){for(let y=-2;y<30;y+=7)line(23,y,95,y,'rgba(120,85,45,.35)',1.2)}
+  else{for(let x=40;x<96;x+=19)line(x,-9,x,31,'rgba(60,90,140,.35)',1.2);poly([[22,24],[96,24],[96,32],[22,32]],'#5a6c94',1.5)}
+  /* zócalo */
+  if(w===1||w===2){poly([[22,25],[96,25],[96,32],[22,32]],w===1?'#6e6b80':'#8a7458',1.5);poly([[0,3],[22,25],[22,32],[0,10]],w===1?'#5c5a6e':'#705e46',1.5)}
+  /* ventanas */
+  for(const x of[34,70]){
+    if(w===0){circ(x+7,9,7,P.door);circ(x+7,9,3,P.glass,0)}
+    else if(w===4){circ(x+7,9,8,'#2a7fb4');circ(x+7,9,5,P.glass,0)}
+    else{poly([[x,1],[x+15,1],[x+15,18],[x,18]],P.glass,0);g.strokeStyle=P.frame;g.lineWidth=2.5;g.strokeRect(x,1,15,17);line(x+7.5,1,x+7.5,18,P.frame,1.5);line(x,9.5,x+15,9.5,P.frame,1.5);line(x-2,20,x+17,20,OL,2)}
+  }
+  /* puerta en la pared lateral, justo donde muere el camino */
+  g.beginPath();g.moveTo(3,13);g.lineTo(3,-7);g.quadraticCurveTo(9,-18,18,8);g.lineTo(18,28);g.closePath();g.fillStyle=P.door;g.fill();g.strokeStyle=P.frame;g.lineWidth=3;g.stroke();
+  if(w===0){for(const [x1,y1,x2,y2,cx,cy] of[[1,15,7,-14,-9,-2],[20,32,14,-6,30,10]]){g.strokeStyle=OL;g.lineWidth=6;g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo(cx,cy,x2,y2);g.stroke();g.strokeStyle='#f0e8d2';g.lineWidth=3.5;g.stroke()}}
+  else if(w===4){line(10,-6,10,19,'rgba(143,240,255,.75)',1.3)}
+  else{line(10,-6,10,19,'rgba(255,255,255,.18)',1.2);circ(14,16,1.6,'#ffd166',0)}
+  /* techo */
+  if(w===4){
+    g.beginPath();g.moveTo(22,-10);g.lineTo(96,-10);g.bezierCurveTo(96,-58,74,-54,48,-54);g.lineTo(26,-52);g.bezierCurveTo(30,-44,22,-30,22,-10);g.fillStyle=P.roof;g.fill();g.strokeStyle=OL;g.lineWidth=2;g.stroke();
+    g.beginPath();g.moveTo(0,-30);g.bezierCurveTo(2,-58,30,-64,22,-10);g.closePath();g.fillStyle=P.gable;g.fill();g.stroke();
+    for(const x of[42,62,80])line(x,-12,x-6,-51,'rgba(255,255,255,.45)',1.5);
+    line(34,-42,62,-45,'rgba(255,255,255,.8)',3);
+  }else{
+    poly([[-4,-32],[11,-52],[24,-8]],P.gable);
+    poly([[24,-8],[101,-8],[86,-52],[11,-52]],P.roof,2.5);
+    line(-5,-31,11,-53,P.roof2,4);line(11,-53,25,-7,P.roof2,4);line(11,-52,86,-52,P.roof2,4);
+    if(w===0){for(let x=30;x<98;x+=6)line(x,-9,x-15+(x-30)*.02,-50,'rgba(120,80,25,.55)',1.5);g.strokeStyle='#7a5226';g.lineWidth=3;g.beginPath();g.moveTo(17,-31);g.quadraticCurveTo(55,-25,94,-31);g.stroke()}
+    else{for(let k=1;k<5;k++){const t=k/5,x0=24-13*t,x1=101-15*t,y=-8-44*t;line(x0,y,x1,y,'rgba(0,0,0,.3)',1.5);for(let x=x0+((k%2)?5:10);x<x1-2;x+=10)line(x,y,x-1,y+8,'rgba(0,0,0,.22)',1)}}
+    line(14,-50,84,-50,'rgba(255,255,255,.3)',1.5);
+  }
+  /* detalles */
+  if(w===0){circ(30,32,5,'#8d8a7c');circ(96,32,7,'#a19d8d');circ(88,35,4,'#8d8a7c')}
+  if(w===1){circ(9,-30,4.5,P.glass);circ(96,30,5,'#4f8a44');circ(30,31,4,'#4f8a44')}
+  if(w===2){circ(52,31,7,'#3a3a40');circ(52,31,2,'#8a8a90',0);poly([[38,22],[62,25],[61,31],[38,28]],'#4a4a52',1.5);for(const [x,y] of[[86,33],[94,33],[90,27]])circ(x,y,4,'#2e2e34')}
+  if(w===3){circ(57,-28,9,'#c9a35a');circ(57,-28,6,'#f4ecd8',0);line(57,-28,57,-33,OL,1.4);line(57,-28,61,-27,OL,1.4)}
+  if(w===4){circ(57,-24,7,'#14203c');circ(57,-24,3,'#8ff0ff',0)}
+  return HOUSES[w]=c;
+}
+function drawHouse(){
+  if(!ROUTE_LEN)return;
+  const p=housePos();
+  ctx.drawImage(houseSprite(cur.w),p.x-14,p.y-70,116,114);
 }
 
 /* ---------- Instalar y jugar sin internet ---------- */
