@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Evolución Defensiva TD</title>
 <meta name="theme-color" content="#0d111d">
 <meta name="description" content="Evolución Defensiva TD: un tower defense de la piedra al plasma. 5 mundos, 25 niveles y 25 armas.">
@@ -487,6 +489,101 @@ body{background-color:var(--bg1)}
  .m-isl.i3{right:11%;bottom:5%}
  .m-isl.i4{right:3%;top:13%;bottom:auto}
 }
+
+/* ===== Pantalla completa, como un juego instalado ===== */
+html,body{height:100%}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wrap{max-width:none;padding:0}
+.screen.on{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+#sMenu.on{padding:0}
+.menu{min-height:100vh;min-height:100dvh;border:0;border-radius:0}
+.mus-menu,.snd-menu,.fs-menu{top:calc(12px + env(safe-area-inset-top))}
+.snd-menu{right:calc(12px + env(safe-area-inset-right))}
+.mus-menu{right:calc(66px + env(safe-area-inset-right))}
+.fs-menu{position:absolute;right:calc(120px + env(safe-area-inset-right));z-index:3}
+#sWorlds.on,#sLevels.on{display:flex;flex-direction:column}
+#sWorlds>*,#sLoadout>*{width:100%;max-width:1200px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+#sLevels>*{width:100%;max-width:1400px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+#sWorlds>.wdetail{margin-bottom:0}
+#sLevels .lmap{flex:1 1 auto;height:auto;min-height:250px}
+
+/* batalla en horizontal: mapa grande y panel a la derecha */
+@media(orientation:landscape){
+ #sGame.on{--side:clamp(178px,21vw,270px);display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"stage hud" "stage towers" "stage info";gap:6px;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
+ #sGame.on>*{width:auto;max-width:none;margin:0;min-width:0}
+ #sGame.on>.stage{grid-area:stage;width:var(--gw,100%);justify-self:center;align-self:center}
+ #sGame .hud{grid-area:hud;flex-direction:column;align-items:stretch;gap:6px;padding:7px}
+ #sGame .hud-title{display:none}
+ #sGame .hud-stats{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #sGame .hud-stats .stat{justify-content:center;min-width:0;padding-left:6px;padding-right:8px}
+ #sGame .hud-stats #snd{width:100%;height:36px;min-height:0}
+ #sGame .pips{display:none}
+ #sGame .hud-actions{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ #sGame .hud-actions .btn{min-width:0;padding:0 4px;width:auto;min-height:36px;height:36px;justify-content:center;gap:4px;font-size:.85rem}
+ #sGame .hud-actions .btn .lbl{display:none}
+ #sGame .hud-actions #auto{font-size:0}
+ #sGame .hud-actions #auto .ic{width:20px;height:20px}
+ #sGame .hud-actions #start{grid-column:1/-1;height:44px;font-size:1.05rem}
+ #sGame .towers{grid-area:towers;display:grid;grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);align-content:start;gap:5px;padding:0;overflow-y:auto;min-height:0}
+ #sGame .towers .tbtn{max-width:none;margin:0;min-height:0;padding:4px 2px;gap:1px;justify-content:center}
+ #sGame .towers .tbtn .tico{width:clamp(32px,8vh,58px);height:clamp(32px,8vh,58px)}
+ #sGame .info{grid-area:info;min-height:0;padding:8px;gap:8px;align-items:flex-start}
+ #sGame .info .iico{display:none}
+ #sGame .info .itx{font-size:.8rem}
+ #sGame .overlay{position:fixed;inset:0;z-index:60}
+}
+@media(orientation:landscape) and (max-height:640px){
+ #sGame .info{display:none}
+ #sGame .towers{grid-auto-rows:minmax(52px,1fr)}
+ #sGame .towers .tnm,#sGame .towers .key{display:none}
+}
+/* menús en celulares acostados */
+@media(orientation:landscape) and (max-height:560px){
+ .m-hero{padding:8px 16px 12px}
+ .m-hero .emblem,.m-hero .sub,.m-hero .m-prog{display:none}
+ .logo .l1{font-size:clamp(2.4rem,13vh,3.4rem)}
+ .logo .l2{font-size:1.4rem}
+ .evo{transform:scale(.82);margin-top:2px;margin-bottom:-4px}
+ .m-btns{margin-top:6px}
+ .m-btns #play{flex:0 0 auto;margin:0;min-width:180px}
+ .m-foot{margin-top:6px}
+ .m-isl,.menu .m-isl{width:min(17vw,120px)}
+ .m-isl.i0{left:2%;top:20%;bottom:auto}
+ .m-isl.i1{left:6%;top:auto;bottom:4px}
+ .m-isl.i2,.menu .m-isl.i2{display:none}
+ .m-isl.i3{right:6%;bottom:4px}
+ .m-isl.i4{right:2%;top:20%;bottom:auto}
+ .topbar{margin-bottom:6px}
+ #sLevels .lmap{min-height:150px;margin-bottom:6px}
+ #sLevels .ldetail{grid-template-columns:1.3fr 1.2fr auto;padding:6px 12px;gap:10px}
+ #sLevels .ld-go{flex-direction:column;justify-content:center;gap:2px}
+ #sLevels .ld-go .btn{flex:none;min-height:40px;font-size:1.1rem}
+ #sLevels .rwi{width:40px;height:40px}
+}
+
+/* aviso para girar el celular */
+.rotate{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg1)}
+.rotate svg{width:96px;height:96px;animation:spinPhone 2.2s ease-in-out infinite}
+.rotate h3{margin:0;font-family:var(--fd);font-weight:400;font-size:1.8rem}
+.rotate p{margin:0;color:var(--muted)}
+@keyframes spinPhone{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media(orientation:portrait) and (max-width:700px){body.need-rotate .rotate{display:flex}}
+@media(orientation:landscape){
+ #sGame .hud-actions #start{width:100%;box-sizing:border-box;min-width:0;white-space:nowrap}
+ #sGame .hud-actions #start .sfx{display:none}
+ #sGame .towers .tbtn .tico{width:clamp(44px,11vh,76px);height:clamp(44px,11vh,76px);flex:none}
+}
+@media(orientation:landscape) and (max-height:640px){
+ #sGame .towers{grid-auto-rows:minmax(48px,1fr);gap:4px}
+ #sGame .towers .tbtn{padding:2px}
+ #sGame .towers .tbtn .tico{width:clamp(34px,11vh,46px);height:clamp(34px,11vh,46px)}
+ #sGame .hud{padding:5px;gap:4px}
+ #sGame .hud-stats,#sGame .hud-actions{gap:4px}
+ #sGame .hud-stats .stat,#sGame .hud-stats #snd{height:32px;min-height:0}
+ #sGame .hud-actions .btn{height:32px;min-height:0}
+ #sGame .hud-actions #start{height:38px}
+}
+@media(orientation:landscape){#sGame .towers .tbtn{max-height:124px}}
 </style>
 </head>
 <body>
@@ -505,6 +602,7 @@ body{background-color:var(--bg1)}
 <symbol id="i-snd" viewBox="0 0 24 24"><path d="M3.5 9.5H7l5-4.2v13.4L7 14.5H3.5z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.6 8.6a5 5 0 0 1 0 6.8M18.4 6a8.8 8.8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6.5l10-2V16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6.5" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="16.5" cy="16" rx="2.8" ry="2.3" fill="currentColor"/></symbol>
 <symbol id="i-musicoff" viewBox="0 0 24 24"><path d="M9 18V6.5l10-2V16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6.5" cy="18" rx="2.8" ry="2.3" fill="currentColor"/><ellipse cx="16.5" cy="16" rx="2.8" ry="2.3" fill="currentColor"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-sndoff" viewBox="0 0 24 24"><path d="M3.5 9.5H7l5-4.2v13.4L7 14.5H3.5z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.5 9.5l5.5 5M21 9.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.8l14 8.2-14 8.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </defs></svg>
@@ -512,6 +610,7 @@ body{background-color:var(--bg1)}
 
   <section class="screen on" id="sMenu">
     <div class="menu">
+      <button class="btn icon fs-menu" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa"><svg class="ic"><use href="#i-full"/></svg></button>
       <button class="btn icon mus-menu" id="musMenu" aria-label="Música"></button>
       <button class="btn icon snd-menu" id="sndMenu" aria-label="Efectos"></button>
       <div class="m-sky" id="mSky" aria-hidden="true"></div>
@@ -624,6 +723,13 @@ body{background-color:var(--bg1)}
 
 </div>
 
+
+<div class="rotate" id="rotate">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="19" y="6" width="26" height="52" rx="6" fill="none" stroke="#ffbf47" stroke-width="4"/><path d="M28 51h8" stroke="#ffbf47" stroke-width="4" stroke-linecap="round"/></svg>
+  <h3>Girá tu celular</h3>
+  <p>La batalla se juega en horizontal.</p>
+  <button class="btn" id="keepPortrait">Jugar en vertical</button>
+</div>
 <script>
 const canvas=document.getElementById('c');let ctx=canvas.getContext('2d');
 const CELL=50,COLS=16,ROWS=10;
@@ -1974,11 +2080,18 @@ function applyEra(){
 /* ajusta el tablero para que entre en la pantalla junto con el HUD y las defensas */
 function fitCanvas(){
   if(!inGame)return;
-  const g=$('sGame'),wrap=document.querySelector('.wrap');
-  const other=$('hud').offsetHeight+$('towers').offsetHeight+$('info').offsetHeight+54;
-  const availH=innerHeight-other,availW=wrap.clientWidth-16;
-  const w=Math.min(availW,Math.max(440,availH*1.6+6),1100);
-  g.style.setProperty('--gw',Math.round(w)+'px');
+  const g=$('sGame');
+  if(typeof matchMedia==='function'&&matchMedia('(orientation:landscape)').matches){
+    // horizontal: el mapa usa todo el alto y todo el ancho que deja el panel lateral
+    const cs=getComputedStyle(g),px=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),py=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+    const availW=g.clientWidth-px-$('hud').offsetWidth-6,availH=g.clientHeight-py;
+    g.style.setProperty('--gw',Math.floor(Math.min(availW,(availH-6)*1.6+6))+'px');
+  }else{
+    const wrap=document.querySelector('.wrap');
+    const other=$('hud').offsetHeight+$('towers').offsetHeight+$('info').offsetHeight+54;
+    const availH=innerHeight-other,availW=wrap.clientWidth-16;
+    g.style.setProperty('--gw',Math.round(Math.min(availW,Math.max(440,availH*1.6+6),1100))+'px');
+  }
   updatePop();
 }
 function setSpeedBtn(){$('spd').textContent='x'+S.speed;$('speed').classList.toggle('on',S.speed>1)}
@@ -2864,11 +2977,58 @@ function drawHouse(){
       .then(r=>{if(r.active)r.active.postMessage({type:'check'})}).catch(()=>{});
   }
 })();
+
+/* ---------- Pantalla completa y orientación ---------- */
+const FS=(function(){
+  const d=document,el=d.documentElement;
+  const req=el&&(el.requestFullscreen||el.webkitRequestFullscreen);
+  const active=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);
+  const touch=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
+  let stay=false,inBattle=false;
+  function lock(){
+    const o=typeof screen!=='undefined'&&screen.orientation;
+    if(!o||!o.lock||!touch())return;
+    if(inBattle)o.lock('landscape').catch(()=>{});else{try{o.unlock()}catch(e){}}
+  }
+  function enter(){
+    if(!req||active())return lock();
+    try{const p=req.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(lock,()=>{})}catch(e){}
+  }
+  function toggle(){
+    if(active()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else enter();
+  }
+  return{
+    enter:enter,toggle:toggle,active:active,supported:!!req,
+    screen(id){
+      inBattle=id==='sGame';
+      if(d.body&&d.body.classList)d.body.classList.toggle('need-rotate',inBattle&&!stay&&touch());
+      lock();
+    },
+    keepPortrait(){stay=true;d.body.classList.remove('need-rotate')}
+  };
+})();
+(function(){
+  if(!document.addEventListener||typeof matchMedia!=='function')return;
+  const fs=$('fsBtn'),play=$('play'),keep=$('keepPortrait');
+  if(fs){
+    if(!FS.supported)fs.style.display='none';
+    fs.onclick=()=>FS.toggle();
+  }
+  // como en un juego: al tocar "Jugar" pasa a pantalla completa
+  if(play)play.addEventListener('click',()=>FS.enter());
+  if(keep)keep.onclick=()=>{FS.keepPortrait();fitCanvas()};
+  matchMedia('(orientation:portrait)').addEventListener('change',e=>{
+    if(e.matches&&document.body.classList.contains('need-rotate')&&S.running)pauseGame();
+    setTimeout(fitCanvas,250);
+  });
+  document.addEventListener('fullscreenchange',()=>setTimeout(fitCanvas,200));
+})();
 /* ---------- Pantallas ---------- */
 function show(id){
   curScreen=id;
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   inGame=(id==='sGame');
+  if(typeof FS!=='undefined')FS.screen(id);
   applyEra();MUS.duck(1);MUS.screen(id);
   if(id==='sMenu')renderMenu();
   window.scrollTo(0,0);
