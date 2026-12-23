@@ -1,5 +1,5 @@
 /* Evolución Defensiva TD: permite instalar el juego y usarlo sin internet */
-const CACHE = 'edtd-v1';
+const CACHE = 'edtd-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 const AUDIO = ['menu', 'mapa', 'mundo1', 'mundo2', 'mundo3', 'mundo4', 'mundo5', 'jefe', 'victoria', 'derrota'].map(n => 'audio/' + n + '.mp3');
 
@@ -12,7 +12,7 @@ async function fillAudio(cache) {
 }
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(async c => { await c.addAll(CORE); await fillAudio(c); }).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(async c => { await Promise.all(CORE.map(u => c.add(u).catch(() => {}))); await fillAudio(c); }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
