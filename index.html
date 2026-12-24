@@ -1671,6 +1671,7 @@ function drawStatus(e){
 function drawMonster(e){
   const g=ctx,k=e.kind,r=e.r,sc=r/10,ph=e.dist*0.16,fx=e.face||1;
   const fly=(e.style===1&&k==='f')||(e.style===4&&(k==='f'||k==='b'));
+  if(k==='b')bossBack(e);
   g.save();g.translate(e.x,e.y);
   g.fillStyle='rgba(0,0,0,'+(fly?0.2:0.3)+')';g.beginPath();g.ellipse(0,r*(fly?1.35:0.85),r*(fly?0.8:1.05),r*(fly?0.3:0.42),0,0,7);g.fill();
   if(fly)g.translate(0,-r*0.3);
@@ -1679,7 +1680,7 @@ function drawMonster(e){
   MON[e.style][k](g,ph,e.color,e);
   g.restore();
   drawStatus(e);
-  if(k==='b'){g.strokeStyle='rgba(255,90,90,.7)';g.lineWidth=2;g.beginPath();g.arc(e.x,e.y,r*1.35,0,7);g.stroke()}
+  if(k==='b')bossFront(e);
 }
 
 function drawFx(f){
@@ -1916,6 +1917,7 @@ function draw(){
   }
   for(const e of S.enemies){
     drawMonster(e);
+    if(e.kind==='b'){bossBar(e);continue}
     const w=e.r*2,p=Math.max(0,e.hp/e.max);
     ctx.fillStyle='#000a';ctx.fillRect(e.x-w/2,e.y-e.r-11,w,4);
     ctx.fillStyle=p>.5?'#5bd68a':p>.25?'#ffd166':'#ff5d5d';ctx.fillRect(e.x-w/2,e.y-e.r-11,w*p,4);
@@ -3314,6 +3316,53 @@ const SND={
   kill:[.18,.42,G=>{G.t(520,120,0,.09,.8,{s:'tri'});G.n('lp',1800,400,0,.08,.7);G.t(900,1700,.05,.11,.4)}],
   killBoss:[1.5,.95,G=>{G.t(90,28,0,1.1,1.3,{c:2});G.n('lp',3000,80,0,1.2,1.4);G.t(320,60,0,.8,.5,{s:'saw',v:[11,.12]});G.n('lp',1500,120,.35,.8,.9);[523,659,784].forEach((f,i)=>G.t(f,f,.7+i*.09,.6,.18,{s:'tri'}))},2.2,.3]
 };
+
+/* ---------- Jefes: sello de fuego en el piso, ascuas y barra de vida propia ---------- */
+function bossBack(e){
+  const g=ctx,t=S.t,r=e.r,pulse=.5+.5*Math.sin(t*4);
+  g.save();g.translate(e.x,e.y+r*.75);g.scale(1,.52);
+  /* resplandor */
+  const R=r*(2.5+pulse*.25),gr=g.createRadialGradient(0,0,r*.3,0,0,R);
+  gr.addColorStop(0,'rgba(255,60,40,.75)');gr.addColorStop(.55,'rgba(255,40,60,.32)');gr.addColorStop(1,'rgba(255,30,60,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+  /* onda que se expande */
+  const w=(t*.9)%1;g.strokeStyle='rgba(255,120,80,'+(.8*(1-w)).toFixed(2)+')';g.lineWidth=3*(1-w)+1;g.beginPath();g.arc(0,0,r*(1.1+w*1.7),0,7);g.stroke();
+  /* sello: dos anillos que giran en sentidos opuestos y púas */
+  g.save();g.rotate(t*1.1);
+  g.strokeStyle='#ff5a3c';g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.arc(0,0,r*1.75,i*Math.PI/2,i*Math.PI/2+1.05);g.stroke()}
+  g.fillStyle='#ffb14a';g.strokeStyle='rgba(60,0,0,.8)';g.lineWidth=1.2;
+  for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.beginPath();g.moveTo(r*1.88,-4);g.lineTo(r*2.35,0);g.lineTo(r*1.88,4);g.closePath();g.fill();g.stroke()}
+  g.restore();
+  g.rotate(-t*1.7);g.strokeStyle='rgba(255,214,120,.9)';g.lineWidth=1.6;g.setLineDash([5,5]);g.beginPath();g.arc(0,0,r*1.4,0,7);g.stroke();g.setLineDash([]);
+  g.restore();
+}
+function bossFront(e){
+  const g=ctx,t=S.t,r=e.r;
+  g.save();
+  /* ascuas que suben */
+  for(let i=0;i<11;i++){
+    const p=(t*(.55+(i%3)*.13)+i*.29)%1,a=i*2.4;
+    const x=e.x+Math.cos(a)*r*1.5+Math.sin(t*3+i)*3,y=e.y+r*.75+Math.sin(a)*r*.55-p*r*2.6;
+    g.globalAlpha=(1-p)*.95;g.fillStyle=i%3===0?'#ffe08a':i%3===1?'#ff8a3c':'#ff4a4a';
+    const s=(1-p)*3+1;g.beginPath();g.moveTo(x,y-s*1.5);g.lineTo(x+s*.7,y);g.lineTo(x,y+s);g.lineTo(x-s*.7,y);g.closePath();g.fill();
+  }
+  g.restore();
+}
+function bossBar(e){
+  const g=ctx,p=Math.max(0,e.hp/e.max),W=58,x=e.x-W/2+6,y=Math.max(8-VIEW.oy,e.y-e.r*2.1-6);
+  g.save();g.lineJoin='round';
+  g.fillStyle='#1a0507';g.strokeStyle='#ffcf6a';g.lineWidth=1.6;g.beginPath();g.rect(x-1.5,y-1.5,W+3,10);g.fill();g.stroke();
+  const gr=g.createLinearGradient(0,y,0,y+7);gr.addColorStop(0,'#ff8b7a');gr.addColorStop(.5,'#e8332f');gr.addColorStop(1,'#8f1018');
+  g.fillStyle=gr;g.fillRect(x,y,W*p,7);
+  g.fillStyle='rgba(0,0,0,.45)';for(let i=1;i<5;i++)g.fillRect(x+W*i/5-.5,y,1,7);
+  /* calavera */
+  const cx=x-8,cy=y+3;
+  g.fillStyle='#b3161f';g.strokeStyle='#ffcf6a';g.lineWidth=1.8;g.beginPath();g.arc(cx,cy,9,0,7);g.fill();g.stroke();
+  g.fillStyle='#fff3e0';g.beginPath();g.arc(cx,cy-1.2,5,0,7);g.fill();g.fillRect(cx-3,cy+1.5,6,3.8);
+  g.fillStyle='#3a0508';for(const s of[-2,2]){g.beginPath();g.arc(cx+s,cy-.8,1.5,0,7);g.fill()}
+  g.fillRect(cx-1.2,cy+3,.8,2.3);g.fillRect(cx+.5,cy+3,.8,2.3);
+  g.restore();
+}
 
 /* ---------- Instalar y jugar sin internet ---------- */
 (function(){
