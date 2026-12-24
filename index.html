@@ -644,6 +644,16 @@ body{background-color:var(--bg1)}
 .chest h2{position:relative;z-index:2}
 .ch-box{margin-top:6vh;width:min(250px,38vh)}
 .ch-box.ch-open .lid{transform:translate(0,-15px) rotate(-8deg)}
+/* ---------- elegir progreso al iniciar sesión ---------- */
+.acc{position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(5,7,16,.82)}
+.acc.open{display:flex}
+.acc-box{width:min(520px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box;padding:16px;text-align:center}
+.acc-box h3{margin:0 0 6px;font-family:var(--fd);font-weight:400;font-size:1.4rem}
+.acc-box p{margin:0 0 12px;font-size:.92rem;overflow-wrap:anywhere}
+.acc-cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.acc-card{flex:1 1 180px;max-width:240px;display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.18);font-size:.85rem}
+.acc-card b{font-family:var(--fd);font-weight:400;font-size:1.05rem;color:#ffe27a}
+.acc-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 
 /* ===== Pantalla completa, como un juego instalado ===== */
 html,body{height:100%}
@@ -918,6 +928,13 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-us
   <div class="ch-amount" id="chAmount" aria-live="polite"></div>
   <p id="chHint"></p>
   <button class="btn gold xl" id="chOk">Guardar billetes</button>
+</div>
+<div class="acc" id="acc" role="dialog" aria-labelledby="accTitle">
+  <div class="panel acc-box">
+    <h3 id="accTitle"></h3><p id="accText"></p>
+    <div class="acc-cards" id="accCards"></div>
+    <div class="acc-btns" id="accBtns"></div>
+  </div>
 </div>
 <div class="tut panel" id="tut" role="status"><p id="tutText"></p><button class="btn sm" id="tutOk"></button></div>
 <div class="tut-ring" id="tutRing"></div>
@@ -3715,7 +3732,8 @@ var CLOUD=(function(){
       sb=m.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',persistSession:true,detectSessionInUrl:true}});
       sb.auth.onAuthStateChange((ev,session)=>{
         const u=session?session.user:null,changed=(u&&u.id)!==(user&&user.id);
-        user=u;if(changed){synced=false;msg=''}
+        user=u;if(changed){synced=false;msg='';closeAsk()}
+        if(ev==='SIGNED_OUT')set('td_link','');
         paint();
         if(u&&changed)setTimeout(sync,0);   /* fuera del aviso: Supabase se traba si se consulta adentro */
       });
@@ -3739,6 +3757,7 @@ var CLOUD=(function(){
       shop:{boxes:boxes,owned:owned,resets:Math.max(a.shop.resets,(b.shop||{}).resets||0)}};
   }
   function apply(d){
+    d={done:d.done||[],stars:d.stars||{},tree:d.tree,equip:d.equip,t:d.t||0,shop:Object.assign({boxes:{},owned:[],resets:0},d.shop)};
     applying=true;
     try{
       done=new Set(d.done);saveProg();STARS=d.stars;saveStars();
@@ -3750,6 +3769,44 @@ var CLOUD=(function(){
     if(!inGame){renderMenu();if($i('sWorlds').classList.contains('on'))renderWorlds()}
   }
   function fail(t){msg=t;paint()}
+  /* ---- al entrar a una cuenta con un progreso distinto al del equipo, se pregunta ---- */
+  const hasProgress=d=>!!((d.done||[]).length||Object.keys((d.shop||{}).boxes||{}).length);
+  function sign(d){
+    const sh=d.shop||{},st=d.stars||{};
+    return JSON.stringify([(d.done||[]).slice().sort(),Object.keys(st).sort().map(k=>k+':'+st[k]),TREE.map((x,i)=>(d.tree||[])[i]|0),Object.keys(sh.boxes||{}).sort().map(k=>k+':'+sh.boxes[k]),(sh.owned||[]).slice().sort(),sh.resets||0]);
+  }
+  function summary(d){
+    const sh=d.shop||{},boxes=sh.boxes||{},owned=(sh.owned||[]).filter(k=>PREMIUM.includes(k));
+    const stars=Object.keys(d.stars||{}).reduce((n,k)=>n+d.stars[k],0);
+    const bills=Math.max(0,Object.keys(boxes).reduce((n,k)=>n+boxes[k],0)-owned.reduce((n,k)=>n+WEAPONS[k].premium,0)-(sh.resets||0)*RESET_COST);
+    const q=(n,one,many)=>'<span>'+n+' '+(n===1?one:many)+'</span>';
+    return q((d.done||[]).length,'nivel superado','niveles superados')+q(stars,'estrella','estrellas')+q(bills,'billete','billetes')+q(owned.length,'torre de la tienda','torres de la tienda');
+  }
+  function closeAsk(){const m=$i('acc');if(m&&m.classList)m.classList.remove('open')}
+  function ask(remote,uid){
+    const m=$i('acc');if(!m||!m.classList)return;
+    const mine=()=>user&&user.id===uid;
+    const show=(title,text,cards,btns)=>{
+      $i('accTitle').textContent=title;$i('accText').textContent=text;$i('accCards').innerHTML=cards;
+      const row=$i('accBtns');row.innerHTML='';
+      btns.forEach(x=>{const b=document.createElement('button');b.className='btn '+x[1];b.textContent=x[0];b.onclick=x[2];row.appendChild(b)});
+    };
+    const card=(t,d)=>'<div class="acc-card"><b>'+t+'</b>'+summary(d)+'</div>';
+    const finish=d=>{
+      if(!mine())return closeAsk();
+      closeAsk();apply(d);set('td_link',uid);synced=true;push();
+    };
+    const cancel=()=>{closeAsk();if(mine())sb.auth.signOut({scope:'local'})};
+    const first=()=>show('¿Qué progreso querés usar?','La cuenta '+(user.email||'')+' ya tiene una partida guardada.',
+      card('Cuenta',remote)+card('Invitado (este equipo)',snapshot()),
+      [['Usar el de la cuenta','gold',()=>confirm2(true)],['Usar el de invitado','',()=>confirm2(false)],['Cancelar','',cancel]]);
+    const confirm2=useAccount=>show('¿Estás seguro?',
+      useAccount?'El progreso de invitado de este equipo se va a borrar y se reemplaza por el de la cuenta.'
+                :'La partida guardada en la cuenta se va a borrar y se reemplaza por la de invitado.',
+      useAccount?card('Se va a usar',remote):card('Se va a usar',snapshot()),
+      [[useAccount?'Sí, usar la cuenta':'Sí, usar invitado','gold',()=>finish(useAccount?remote:snapshot())],['Volver','',first]]);
+    first();m.classList.add('open');
+  }
   function push(){
     /* nunca subir antes de haber leído la nube: se podría pisar el progreso guardado */
     if(!user||!synced||!navigator.onLine)return Promise.resolve();
@@ -3759,11 +3816,17 @@ var CLOUD=(function(){
   }
   function sync(){
     if(!user||!navigator.onLine)return;
-    const bad=()=>fail('No se pudo leer la nube. Seguís guardando en este equipo.');
-    sb.from('saves').select('data').eq('user_id',user.id).maybeSingle().then(r=>{
+    const uid=user.id,bad=()=>fail('No se pudo leer la nube. Seguís guardando en este equipo.');
+    sb.from('saves').select('data').eq('user_id',uid).maybeSingle().then(r=>{
+      if(!user||user.id!==uid)return;
       if(r.error)return bad();
-      if(r.data)apply(merge(snapshot(),r.data.data));
-      synced=true;return push();
+      const remote=r.data&&r.data.data,local=snapshot(),linked=get('td_link','')===uid;
+      if(remote){
+        if(linked)apply(merge(local,remote));                      /* misma cuenta de siempre */
+        else if(!hasProgress(local)||sign(local)===sign(remote))apply(remote);
+        else if(hasProgress(remote))return ask(remote,uid);        /* se decide preguntando */
+      }
+      set('td_link',uid);synced=true;return push();
     },bad);
   }
   return{
