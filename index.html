@@ -1319,7 +1319,7 @@ function endGame(win){
   $('restart').className=win?'btn':'btn gold';
   $('overlay').style.display='flex';
   updatePop();
-  if(win&&boxPending(key)){const run=S;setTimeout(()=>{if(S===run&&inGame)openChest(key)},1500)}
+  if(win&&boxPending(key)){const run=S;setTimeout(()=>{if(S===run&&inGame){openChest(key);setTimeout(()=>{if(S===run)revealChest()},900)}},1200)}
 }
 
 /* ---------- Dibujo ---------- */
