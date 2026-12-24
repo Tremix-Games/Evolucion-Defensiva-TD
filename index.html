@@ -3690,12 +3690,15 @@ function renderShop(){
   };
 })();
 
-/* ---------- Cuenta de Google: guardar el progreso en la nube ----------
-   Para activarlo, pegá acá la configuración de tu proyecto de Firebase (ver la guía). */
-const FIREBASE_CONFIG=null;
+/* ---------- Cuenta de Google: guardar el progreso en la nube (Supabase) ----------
+   Para activarlo, pegá acá la URL del proyecto y la clave pública "publishable" (o "anon").
+   Nunca pongas la clave secreta / service_role. */
+const SUPABASE_URL='';
+const SUPABASE_KEY='';
 var CLOUD=(function(){
-  const V='13.5.1',URL_='https://www.gstatic.com/firebasejs/'+V+'/firebase-';
-  let fb=null,auth=null,db=null,user=null,timer=0,loading=null,applying=false,msg='';
+  const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
+  const READY=()=>!!(SUPABASE_URL&&SUPABASE_KEY);
+  let sb=null,user=null,timer=0,loading=null,applying=false,synced=false,msg='';
   const $i=id=>document.getElementById(id);
   const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
   const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -3706,13 +3709,16 @@ var CLOUD=(function(){
     s.textContent=msg||(user?'Progreso guardado en '+(user.email||'tu cuenta'):'');
   }
   function load(){
-    if(!FIREBASE_CONFIG)return Promise.reject(new Error('sin configurar'));
+    if(!READY())return Promise.reject(new Error('sin configurar'));
     if(loading)return loading;
-    loading=Promise.all([import(URL_+'app.js'),import(URL_+'auth.js'),import(URL_+'firestore-lite.js')]).then(m=>{
-      fb={a:m[1],f:m[2]};
-      const app=m[0].initializeApp(FIREBASE_CONFIG);
-      auth=m[1].getAuth(app);db=m[2].getFirestore(app);
-      m[1].onAuthStateChanged(auth,u=>{user=u;msg='';paint();if(u)sync()});
+    loading=import(LIB).then(m=>{
+      sb=m.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',persistSession:true,detectSessionInUrl:true}});
+      sb.auth.onAuthStateChange((ev,session)=>{
+        const u=session?session.user:null,changed=(u&&u.id)!==(user&&user.id);
+        user=u;if(changed){synced=false;msg=''}
+        paint();
+        if(u&&changed)setTimeout(sync,0);   /* fuera del aviso: Supabase se traba si se consulta adentro */
+      });
     }).catch(e=>{loading=null;throw e});
     return loading;
   }
@@ -3743,17 +3749,22 @@ var CLOUD=(function(){
     }finally{applying=false}
     if(!inGame){renderMenu();if($i('sWorlds').classList.contains('on'))renderWorlds()}
   }
+  function fail(t){msg=t;paint()}
   function push(){
-    if(!user||!navigator.onLine)return Promise.resolve();
-    return fb.f.setDoc(fb.f.doc(db,'saves',user.uid),{data:JSON.stringify(snapshot()),t:Date.now()})
-      .then(()=>{msg='';paint()}).catch(()=>{msg='No se pudo guardar en la nube. Se reintenta solo.';paint()});
+    /* nunca subir antes de haber leído la nube: se podría pisar el progreso guardado */
+    if(!user||!synced||!navigator.onLine)return Promise.resolve();
+    const bad=()=>fail('No se pudo guardar en la nube. Se reintenta solo.');
+    return sb.from('saves').upsert({user_id:user.id,data:snapshot(),updated_at:new Date().toISOString()})
+      .then(r=>{if(r.error)bad();else{msg='';paint()}},bad);
   }
   function sync(){
     if(!user||!navigator.onLine)return;
-    fb.f.getDoc(fb.f.doc(db,'saves',user.uid)).then(r=>{
-      if(r.exists())apply(merge(snapshot(),JSON.parse(r.data().data)));
-      return push();
-    }).catch(()=>{msg='No se pudo leer la nube. Seguís guardando en este equipo.';paint()});
+    const bad=()=>fail('No se pudo leer la nube. Seguís guardando en este equipo.');
+    sb.from('saves').select('data').eq('user_id',user.id).maybeSingle().then(r=>{
+      if(r.error)return bad();
+      if(r.data)apply(merge(snapshot(),r.data.data));
+      synced=true;return push();
+    },bad);
   }
   return{
     merge:merge,
@@ -3766,14 +3777,16 @@ var CLOUD=(function(){
     init(){
       const b=$i('gBtn');if(!b||!b.addEventListener)return;
       paint();
-      if(FIREBASE_CONFIG&&navigator.onLine)load().catch(()=>{});
-      addEventListener('online',()=>{if(FIREBASE_CONFIG)load().then(sync).catch(()=>{})});
+      if(READY()&&navigator.onLine)load().catch(()=>{});
+      addEventListener('online',()=>{if(READY())load().then(()=>{if(synced)push();else sync()}).catch(()=>{})});
       b.onclick=()=>{
-        if(!FIREBASE_CONFIG){msg='Todavía falta conectar el juego con Google.';paint();return}
-        if(!navigator.onLine){msg='Necesitás internet para iniciar sesión. Podés jugar igual.';paint();return}
-        if(user){fb.a.signOut(auth);return}
-        if(!auth){msg='Conectando… tocá de nuevo en un segundo.';paint();load().then(()=>{msg='';paint()}).catch(()=>{msg='No se pudo conectar con Google.';paint()});return}
-        fb.a.signInWithPopup(auth,new fb.a.GoogleAuthProvider()).catch(()=>{msg='No se completó el inicio de sesión.';paint()});
+        if(!READY()){fail('Todavía falta conectar el juego con Google.');return}
+        if(!navigator.onLine){fail('Necesitás internet para iniciar sesión. Podés jugar igual.');return}
+        load().then(()=>{
+          if(user)return sb.auth.signOut({scope:'local'});
+          return sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})
+            .then(r=>{if(r.error)fail('No se completó el inicio de sesión.')});
+        }).catch(()=>fail('No se pudo conectar con Google.'));
       };
     }
   };
