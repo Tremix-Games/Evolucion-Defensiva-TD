@@ -539,6 +539,36 @@ body{background-color:var(--bg1)}
 #upgList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .upg-head,.upg-foot{flex:none}
 @media(max-height:560px){.upg-box{padding:8px 12px}.upg-head h2{font-size:1.3rem}.urow{padding:4px 0}.upips{margin-top:2px}.urow .btn{min-height:36px}.upg-foot{margin-top:6px}.upg-foot .btn{min-height:36px}}
+/* pantalla de mundos: el carrusel usa el alto libre y abajo va el árbol de mejoras */
+.wcard{zoom:var(--ws,1)}
+#sWorlds>.carousel{flex:1 1 auto;height:auto;min-height:250px}
+#sWorlds>.topbar,#sWorlds>.dots,#sWorlds>.wdetail,#sWorlds>.upg-banner{flex:none}
+.upg-banner{display:flex;align-items:center;gap:18px;margin-top:12px;padding:12px 18px;border-radius:18px;border:3px solid #c9a4ff;background:radial-gradient(ellipse at 20% 0,#6a54b8,#2c2456 60%,#1a1636);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.14)}
+.upg-banner.can{border-color:#ffd23f;animation:ubnGlow 1.6s ease-in-out infinite}
+@keyframes ubnGlow{50%{box-shadow:0 0 24px 4px rgba(255,210,63,.55),inset 0 0 0 2px rgba(255,255,255,.2)}}
+.ubn-title{display:flex;flex-direction:column;min-width:0}
+.ubn-title b{font-family:var(--fd);font-weight:400;font-size:1.6rem;line-height:1.1}
+.ubn-title small{color:#ffe9a8;font-weight:800;font-size:.85rem}
+.ubn-brs{flex:1;display:flex;justify-content:center;gap:clamp(6px,2.4vw,30px)}
+.ubn-br{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.ubn-ic{width:52px;height:52px;box-sizing:border-box;padding:6px;border-radius:13px;border:3px solid #ffd23f;background:radial-gradient(circle at 35% 28%,var(--c1),var(--c2));box-shadow:0 0 0 2px #1c120a}
+.ubn-ic svg{display:block;width:100%;height:100%}
+.ubn-br i{font-style:normal;font-size:.72rem;color:#ded6ff}
+.ubn-br em{font-style:normal;font-weight:800;font-size:.8rem}
+.ubn-go{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ubn-n{font-family:var(--fd);font-size:1.5rem;color:#ffe27a}
+.ubn-cta{font-family:var(--fd);font-size:1.15rem;color:#2a1a02;background:linear-gradient(180deg,#ffd98a,#ffab2e);border:2px solid #7a4a06;border-bottom-width:4px;border-radius:12px;padding:5px 22px}
+@media(max-width:700px){.upg-banner{flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 12px}.ubn-brs{order:3;flex-basis:100%;justify-content:space-between}.ubn-br i{display:none}.ubn-ic{width:40px;height:40px;padding:4px}}
+/* celular acostado: el árbol queda a la vista sin deslizar */
+@media(orientation:landscape) and (max-height:560px){
+ #sWorlds>.carousel{flex:none;height:min(48vh,200px);min-height:150px}
+ #sWorlds>.dots{display:none}
+ #sWorlds>.upg-banner{order:0;margin:6px 0;padding:6px 12px;gap:12px}
+ #sWorlds>.wdetail{order:1}
+ .ubn-title b{font-size:1.15rem}.ubn-title small{font-size:.72rem}
+ .ubn-ic{width:36px;height:36px;padding:4px}.ubn-br i{display:none}
+ .ubn-go{flex-direction:row;gap:8px}.ubn-n{font-size:1.2rem}.ubn-cta{font-size:1rem;padding:3px 14px}
+}
 
 /* ===== Pantalla completa, como un juego instalado ===== */
 html,body{height:100%}
@@ -706,7 +736,6 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-us
     <div class="topbar">
       <button class="btn icon wide" id="wBack" aria-label="Volver al menú"><svg class="ic"><use href="#i-back"/></svg><span class="lbl">Menú</span></button>
       <h2>Elegí un mundo</h2><span class="spacer"></span>
-      <button class="btn" id="upgBtn">Mejoras</button>
       <span class="stat sm" id="wStars" title="Estrellas conseguidas"></span>
     </div>
     <div class="carousel" id="carousel">
@@ -716,6 +745,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-us
     </div>
     <div class="dots" id="dots"></div>
     <div class="panel wdetail" id="wdetail"></div>
+    <button class="upg-banner" id="upgBtn" aria-label="Abrir el árbol de mejoras"></button>
   </section>
 
   <section class="screen" id="sLevels">
@@ -3405,9 +3435,12 @@ applyUpg();
 function saveUpg(){try{localStorage.setItem('td_tree_v1',JSON.stringify(UP))}catch(e){}applyUpg();updUpgBtn()}
 function updUpgBtn(){
   const el=document.getElementById('upgBtn');if(!el)return;
-  const can=TREE.some((br,b)=>br.nodes.some((nd,n)=>canGet(b,n)));
-  el.innerHTML='Mejoras <span class="ub-n">★ '+starsFree()+'</span>';
-  if(el.classList)el.classList.toggle('gold',can);
+  const can=TREE.some((br,b)=>br.nodes.some((nd,n)=>canGet(b,n))),f=starsFree();
+  const have=TREE.reduce((t,br,b)=>t+br.nodes.filter((nd,n)=>owned(b,n)).length,0);
+  el.innerHTML='<span class="ubn-title"><b>Árbol de mejoras</b><small>'+(can?'¡Tenés mejoras para comprar!':have+' de 30 compradas')+'</small></span>'
+    +'<span class="ubn-brs">'+TREE.map((br,b)=>'<span class="ubn-br" style="--c1:'+br.col[0]+';--c2:'+br.col[1]+'"><span class="ubn-ic">'+nodeIcon(br.nodes[0][1])+'</span><i>'+br.name+'</i><em>'+br.nodes.filter((nd,n)=>owned(b,n)).length+'/6</em></span>').join('')+'</span>'
+    +'<span class="ubn-go"><span class="ubn-n">★ '+f+'</span><span class="ubn-cta">Mejorar</span></span>';
+  if(el.classList)el.classList.toggle('can',can);
 }
 let tsel=[0,0];
 const nodeIcon=g=>'<svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#1c120a" stroke-width="1.500" stroke-linejoin="round">'+GL[g]+'</g></svg>';
@@ -3877,9 +3910,8 @@ function renderWorlds(){
     track.appendChild(c);
   });
   applyEra();
-  const car=$('carousel'),cw=car.clientWidth||800,T=WORLDS[wi].theme;
+  const car=$('carousel'),T=WORLDS[wi].theme;
   car.style.background='linear-gradient(180deg,'+T.sky[0]+','+T.sky[1]+')';
-  track.style.transform='translateX('+(cw/2-(wi*206+95))+'px)';
   $('dots').innerHTML=WORLDS.map((_,i)=>'<i class="'+(i===wi?'on':'')+'"></i>').join('');
   $('wStars').innerHTML=IC('star')+totalStars()+'/150';
   $('prevW').disabled=wi===0;$('nextW').disabled=wi===WORLDS.length-1;
@@ -3898,6 +3930,11 @@ function renderWorlds(){
   go.innerHTML=unlocked?'Entrar':IC('lock')+'Bloqueado';go.disabled=!unlocked;
   go.onclick=()=>openWorld(wi);
   det.querySelector('.wd-go').appendChild(go);
+  updUpgBtn();
+  /* las islas crecen con el alto que haya */
+  const cw=car.clientWidth||800,k=Math.round(Math.max(.7,Math.min(1.7,(car.clientHeight||340)/320))*100)/100;
+  car.style.setProperty&&car.style.setProperty('--ws',k);
+  track.style.transform='translateX('+(cw/2-(wi*(190*k+16)+95*k))+'px)';
 }
 
 function openWorld(i){
